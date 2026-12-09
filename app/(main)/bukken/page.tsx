@@ -88,7 +88,10 @@ export default async function BukkenPage({
 
         {hasRental && (
           <TabsContent value="rental" className="space-y-3">
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
+              <Button asChild size="sm" variant="outline">
+                <LoadingLink href="/import/rental">Excelから取り込み</LoadingLink>
+              </Button>
               <Button asChild size="sm">
                 <LoadingLink href="/bukken/rental/new">＋ 物件を登録</LoadingLink>
               </Button>
