@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Modal } from '@/components/common/Modal'
 import { SubmitButton } from '@/components/common/SubmitButton'
 import { updateTenancyInfo, updatePrepStepDate } from '@/features/actions/lv110_room_detail'
+import { TenantContractFields } from '@/components/common/TenantContractFields'
 
 type Step = { prep_id: string; process_code: number; status_kbn: number; end_date: string | null }
 type Process = { process_code: number; process_name: string; sort_order: number }
@@ -21,6 +22,9 @@ export function TenancyDetailModal({
   moveInDate,
   moveOutDate,
   bikou,
+  tel,
+  email,
+  contractEnd,
   steps,
   processes,
 }: {
@@ -31,6 +35,9 @@ export function TenancyDetailModal({
   moveInDate: string
   moveOutDate: string | null
   bikou: string | null
+  tel?: string | null
+  email?: string | null
+  contractEnd?: string | null
   steps: Step[]
   processes: Process[]
 }) {
@@ -72,6 +79,7 @@ export function TenancyDetailModal({
                 <p className="text-xs text-muted-foreground">空欄=入居中</p>
               </div>
             </div>
+            <TenantContractFields tel={tel} email={email} contractEnd={contractEnd} />
             <div className="space-y-1">
               <Label htmlFor="bikou">備考</Label>
               <Input id="bikou" name="bikou" defaultValue={bikou ?? ''} />

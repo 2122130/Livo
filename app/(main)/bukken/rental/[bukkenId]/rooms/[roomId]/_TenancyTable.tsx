@@ -14,6 +14,9 @@ type Row = {
   move_in_date: string
   move_out_date: string | null
   bikou: string | null
+  tenant_tel?: string | null
+  tenant_email?: string | null
+  contract_end_date?: string | null
   steps: Step[]
 }
 type Process = { process_code: number; process_name: string; sort_order: number }
@@ -95,6 +98,9 @@ export function TenancyTable({
                     moveInDate={r.move_in_date}
                     moveOutDate={r.move_out_date}
                     bikou={r.bikou}
+                    tel={r.tenant_tel}
+                    email={r.tenant_email}
+                    contractEnd={r.contract_end_date}
                     steps={r.steps}
                     processes={processes}
                   />

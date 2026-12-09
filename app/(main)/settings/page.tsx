@@ -93,6 +93,9 @@ export default async function SettingsPage({
             <Button asChild variant="outline" className="w-full justify-start">
               <Link href="/settings/fields">項目の追加(物件・部屋に自社の項目を足す)</Link>
             </Button>
+            <Button asChild variant="outline" className="w-full justify-start">
+              <a href="/api/export" download>全データをExcelで書き出す(バックアップ・他のシステムへの移行用)</a>
+            </Button>
             {/* アクセスログはシステム管理者のみ */}
             {isSystem && (
               <Button asChild variant="outline" className="w-full justify-start">

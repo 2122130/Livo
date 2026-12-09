@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getMyAccount } from '@/features/auth/get-my-account'
+import { canModify } from '@/lib/permissions'
 import { buildCustomValues } from '@/features/queries/custom-fields'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -89,7 +90,7 @@ export async function deleteRoom(roomId: string, bukkenId: string, _formData?: F
     .eq('mukou_kbn', 0)
     .single()
 
-  if (!target || target.org_id !== account.org_id) {
+  if (!canModify(account, target)) {
     throw new Error('削除対象が見つかりません')
   }
 

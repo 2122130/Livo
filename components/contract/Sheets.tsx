@@ -1,5 +1,6 @@
 import { BUKKEN_CATEGORY_LABEL, MANAGEMENT_TYPE } from '@/constants/kbn'
 import { wareki, yen, type getContractData } from '@/features/queries/contract'
+import { periodLabel } from '@/lib/contract-period'
 import { E, T, H, D, SectionTitle } from '@/components/contract/ContractParts'
 import { CheckMark } from '@/components/contract/CheckMark'
 
@@ -23,6 +24,9 @@ function Lead({ d, title }: { d: Data; title: string }) {
 
 function Period({ d, no }: { d: Data; no: string }) {
   const start = wareki(d.tenancy?.move_in_date)
+  const endIso = d.tenancy?.contract_end_date as string | null | undefined
+  const end = wareki(endIso)
+  const period = d.tenancy?.move_in_date && endIso ? periodLabel(d.tenancy.move_in_date, endIso) : null
   return (
     <>
       <SectionTitle>頭書({no}) 契約期間</SectionTitle>
@@ -31,8 +35,8 @@ function Period({ d, no }: { d: Data; no: string }) {
           <D colSpan={2}>
             <div className="flex flex-wrap items-center justify-around gap-2">
               <span><E v={start ?? d.cf('契約開始日', '契約始期')} minW="9em" /> から</span>
-              <span><E v={d.cf('契約終了日', '契約終期', '契約満了日')} minW="9em" /> まで</span>
-              <span>( <E v={d.cf('契約期間')} minW="3em" /> 間 )</span>
+              <span><E v={end ?? d.cf('契約終了日', '契約終期', '契約満了日')} minW="9em" /> まで</span>
+              <span>( <E v={period ?? d.cf('契約期間')} minW="3em" /> 間 )</span>
             </div>
           </D>
         </tr>

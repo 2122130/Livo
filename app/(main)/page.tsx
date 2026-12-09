@@ -1,12 +1,14 @@
 import { MAIN_MENU } from '@/constants/menu'
 import { getTaiouCounts } from '@/features/queries/inquiries'
+import { countUpcomingRenewals } from '@/features/queries/renewals'
+import { CalendarClock, ChevronRight } from 'lucide-react'
 import { SCREEN } from '@/constants/screens'
 import { AccessLogger } from '@/components/common/AccessLogger'
 import Link from 'next/link'
 import { LoadingLink } from '@/components/common/LoadingLink'
 
 export default async function MainMenuPage() {
-  const counts = await getTaiouCounts()
+  const [counts, renewals] = await Promise.all([getTaiouCounts(), countUpcomingRenewals()])
   const hasUrgent = counts.notYet > 0
 
   return (
@@ -19,6 +21,18 @@ export default async function MainMenuPage() {
         </h3>
         <p className="text-xs text-slate-500 font-medium hidden sm:block">行う業務を選択</p>
       </div>
+
+      {renewals.total > 0 && (
+        <LoadingLink href="/renewals"
+          className={`mb-3 flex items-center gap-3 rounded-xl border px-4 py-3 shadow-sm transition hover:shadow sm:mb-4 ${renewals.overdue > 0 ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+          <CalendarClock className="h-5 w-5 shrink-0" />
+          <span className="flex-1 text-sm font-medium">
+            契約更新が近い部屋が{renewals.total}件あります
+            {renewals.overdue > 0 && <span className="font-bold">(うち{renewals.overdue}件は満了日を過ぎています)</span>}
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0" />
+        </LoadingLink>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
         {MAIN_MENU.map((item) => {

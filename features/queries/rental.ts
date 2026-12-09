@@ -97,7 +97,7 @@ export async function getTenancyHistory(roomId: string) {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('t250_rent_room_tenancy')
-    .select('tenancy_id, tenant_name, move_in_date, move_out_date, bikou')
+    .select('tenancy_id, tenant_name, move_in_date, move_out_date, bikou, tenant_tel, tenant_email, contract_end_date')
     .eq('room_id', roomId)
     .eq('mukou_kbn', 0)
     .order('move_in_date', { ascending: false })
@@ -163,7 +163,7 @@ export async function getTenancyWithPrep(roomId: string) {
   // 入居履歴
   const { data: tenancies, error } = await supabase
     .from('t250_rent_room_tenancy')
-    .select('tenancy_id, tenant_name, move_in_date, move_out_date, bikou')
+    .select('tenancy_id, tenant_name, move_in_date, move_out_date, bikou, tenant_tel, tenant_email, contract_end_date')
     .eq('room_id', roomId)
     .eq('mukou_kbn', 0)
     .order('move_in_date', { ascending: false })

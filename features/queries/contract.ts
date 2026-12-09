@@ -19,7 +19,7 @@ export async function getContractData(roomId: string, tenancyId?: string) {
   // 対象の入居: 指定があればそれ、無ければ入居中、それも無ければ最新
   let q = supabase
     .from('t250_rent_room_tenancy')
-    .select('tenancy_id, tenant_name, move_in_date, move_out_date, bikou')
+    .select('tenancy_id, tenant_name, move_in_date, move_out_date, bikou, tenant_tel, tenant_email, contract_end_date')
     .eq('room_id', roomId)
     .eq('mukou_kbn', 0)
   if (tenancyId) q = q.eq('tenancy_id', tenancyId)

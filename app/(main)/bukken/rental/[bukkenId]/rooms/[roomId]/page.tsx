@@ -18,6 +18,7 @@ import { getTenancyFilesMap } from '@/features/queries/tenancy-file'
 import { MoveInModal } from './_MoveInModal'
 import { MoveOutModal } from './_MoveOutModal'
 import { PrepModal } from './_PrepModal'
+import { ContractEndBadge } from '@/components/common/ContractEndBadge'
 import Link from 'next/link'
 import { FileText, FileSignature } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -114,6 +115,17 @@ export default async function RoomDetailPage({
               <span className="text-sm text-muted-foreground">入居者: {activeTenancy.tenant_name}</span>
             )}
           </div>
+          {activeTenancy && (
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+              {activeTenancy.tenant_tel && (
+                <span>電話: <a href={`tel:${activeTenancy.tenant_tel}`} className="text-foreground underline-offset-2 hover:underline">{activeTenancy.tenant_tel}</a></span>
+              )}
+              {activeTenancy.tenant_email && (
+                <span>メール: <a href={`mailto:${activeTenancy.tenant_email}`} className="text-foreground underline-offset-2 hover:underline">{activeTenancy.tenant_email}</a></span>
+              )}
+              <ContractEndBadge end={activeTenancy.contract_end_date} />
+            </div>
+          )}
 
           {/* 状況に応じたアクション + 資料(横並び) */}
           <div className="flex flex-wrap gap-2">

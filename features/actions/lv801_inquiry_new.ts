@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getMyAccount } from '@/features/auth/get-my-account'
+import { canModify } from '@/lib/permissions'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 export type FormState = { error: string | null }
@@ -109,7 +110,7 @@ export async function deleteTaiouRireki(taiouId: string, _formData?: FormData) {
     .eq('taiou_id', taiouId)
     .eq('mukou_kbn', 0)
     .single()
-  if (!target || target.org_id !== account.org_id) {
+  if (!canModify(account, target)) {
     throw new Error('削除対象が見つかりません')
   }
 

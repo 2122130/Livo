@@ -203,6 +203,9 @@ export async function runRentalImport(formData: FormData): Promise<ImportResult>
         tenant_name: r.tenant_name,
         move_in_date: r.move_in_date,
         bikou: r.tenancy_bikou,
+        tenant_tel: r.tenant_tel,
+        tenant_email: r.tenant_email,
+        contract_end_date: r.contract_end_date,
         create_account: account.name,
       })), { count: 'exact' })
     if (error) return fail('入居の登録')
@@ -211,6 +214,7 @@ export async function runRentalImport(formData: FormData): Promise<ImportResult>
 
   revalidatePath('/bukken')
   revalidatePath('/vacancy')
+  revalidatePath('/renewals')
   return {
     ok: true,
     message: `物件${done.bukken}件・部屋${done.room}件・入居${done.tenancy}件を登録しました。${done.skip ? `すでにあった部屋${done.skip}件は飛ばしました。` : ''}`,

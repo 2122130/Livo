@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getMyAccount } from '@/features/auth/get-my-account'
+import { canModify } from '@/lib/permissions'
 
 // アップロード(契約書 or 写真)
 export async function uploadTenancyFile(
@@ -81,7 +82,7 @@ export async function deleteTenancyFile(
     .select('file_id, org_id')
     .eq('file_id', fileId)
     .single()
-  if (!target || target.org_id !== account.org_id) {
+  if (!canModify(account, target)) {
     throw new Error('削除対象が見つかりません')
   }
 

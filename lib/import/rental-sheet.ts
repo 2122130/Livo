@@ -23,6 +23,9 @@ export const COLUMNS = {
   guarantee_company: ['保証会社'],
   tenant_name: ['入居者名', '入居者', '借主'],
   move_in_date: ['入居日'],
+  tenant_tel: ['電話番号', '入居者電話番号', '電話'],
+  tenant_email: ['メール', 'メールアドレス'],
+  contract_end_date: ['契約満了日', '満了日', '契約終了日'],
   tenancy_bikou: ['入居の備考', '備考'],
 } as const
 export type ColumnKey = keyof typeof COLUMNS
@@ -41,6 +44,9 @@ export const TEMPLATE_COLUMNS: { key: ColumnKey; label: string; required?: boole
   { key: 'guarantee_company', label: '保証会社', note: '' },
   { key: 'tenant_name', label: '入居者名', note: '空いている部屋は空欄' },
   { key: 'move_in_date', label: '入居日', note: '入居者名を書いたら必須。2024/4/1 や 令和6年4月1日' },
+  { key: 'tenant_tel', label: '電話番号', note: '入居者の電話番号' },
+  { key: 'tenant_email', label: 'メール', note: '入居者のメールアドレス' },
+  { key: 'contract_end_date', label: '契約満了日', note: '入れておくと、満了の90日前から「契約更新が近い部屋」に出る' },
   { key: 'tenancy_bikou', label: '入居の備考', note: '' },
 ]
 
@@ -58,6 +64,9 @@ export type ParsedRow = {
   guarantee_company: string | null
   tenant_name: string | null
   move_in_date: string | null  // YYYY-MM-DD
+  tenant_tel: string | null
+  tenant_email: string | null
+  contract_end_date: string | null
   tenancy_bikou: string | null
   room_custom: Record<string, string | number | null>
   rental_custom: Record<string, string | number | null>
@@ -141,6 +150,9 @@ export function parseRentalSheet(
     const tenant = text(get(r, 'tenant_name'))
     const moveIn = toDate(get(r, 'move_in_date'))
     const address = text(get(r, 'address'))
+    const contractEnd = toDate(get(r, 'contract_end_date'))
+    const tel = text(get(r, 'tenant_tel'))
+    const email = text(get(r, 'tenant_email'))
 
     if (!bukken_name) err('物件名が空です')
     if (!room_number) err('部屋番号が空です')
@@ -154,6 +166,10 @@ export function parseRentalSheet(
     if (moveIn === 'bad') err(`入居日「${text(get(r, 'move_in_date'))}」が日付として読めません(2024/4/1 や 令和6年4月1日の形で)`)
     if (tenant && moveIn === null) err('入居者名があるのに入居日が空です')
     if (!tenant && typeof moveIn === 'string') err('入居日があるのに入居者名が空です')
+    if (contractEnd === 'bad') err(`契約満了日「${text(get(r, 'contract_end_date'))}」が日付として読めません`)
+    if (!tenant && (typeof contractEnd === 'string' || tel || email)) err('電話番号・メール・契約満了日があるのに入居者名が空です')
+    if (typeof contractEnd === 'string' && typeof moveIn === 'string' && contractEnd <= moveIn) err('契約満了日が入居日より前になっています')
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err(`メール「${email}」の形が正しくありません`)
 
     // 同じ物件名の行どうしで、種別・管理区分・所在地が食い違っていないか
     if (bukken_name) {
@@ -217,6 +233,9 @@ export function parseRentalSheet(
       guarantee_company: text(get(r, 'guarantee_company')),
       tenant_name: tenant,
       move_in_date: typeof moveIn === 'string' ? moveIn : null,
+      tenant_tel: tel,
+      tenant_email: email,
+      contract_end_date: typeof contractEnd === 'string' ? contractEnd : null,
       tenancy_bikou: text(get(r, 'tenancy_bikou')),
       room_custom,
       rental_custom,

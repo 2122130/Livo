@@ -46,6 +46,7 @@ export async function buildRentalTemplate(roomFields: CustomField[], rentalField
   list('bukken_category', Object.values(BUKKEN_CATEGORY_LABEL))
   list('management_type', Object.values(MANAGEMENT_TYPE_LABEL))
   ws.getColumn(colLetter('move_in_date')).numFmt = 'yyyy/m/d'
+  ws.getColumn(colLetter('contract_end_date')).numFmt = 'yyyy/m/d'
   ws.getColumn(colLetter('rent')).numFmt = '#,##0'
   ws.getColumn(colLetter('other_fee')).numFmt = '#,##0'
   // 部屋番号は「0101」のような番号を数字に変えられないよう文字として扱う
@@ -72,11 +73,15 @@ export async function buildRentalTemplate(roomFields: CustomField[], rentalField
     tenant_name: ['宮崎 太郎', '', '日向 花子', '(株)見本商事'],
     move_in_date: [new Date(Date.UTC(2023, 3, 1)), null, new Date(Date.UTC(2024, 8, 15)), new Date(Date.UTC(2022, 0, 10))],
     tenancy_bikou: ['', '', 'ペット可で契約', ''],
+    tenant_tel: ['090-1111-2222', '', '080-3333-4444', '0985-00-0000'],
+    tenant_email: ['', '', 'hanako@example.com', ''],
+    contract_end_date: [new Date(Date.UTC(2027, 2, 31)), null, new Date(Date.UTC(2026, 8, 14)), new Date(Date.UTC(2027, 0, 9))],
   }
   for (let i = 0; i < 4; i++) {
     ex.addRow(columns.map((c) => sample[c.key]?.[i] ?? null))
   }
   ex.getColumn(colLetter('move_in_date')).numFmt = 'yyyy/m/d'
+  ex.getColumn(colLetter('contract_end_date')).numFmt = 'yyyy/m/d'
   ex.getColumn(colLetter('rent')).numFmt = '#,##0'
 
   // ---- 説明シート ----

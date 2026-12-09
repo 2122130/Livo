@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getMyAccount } from '@/features/auth/get-my-account'
+import { readTenantContract } from '@/lib/tenant-contract-form'
 
 // 入居させる(入居履歴を1件追加)
 export async function moveIn(
@@ -14,6 +15,7 @@ export async function moveIn(
   const account = await getMyAccount()
   if (!account) redirect('/login')
 
+  const contract = readTenantContract(formData)
   const supabase = await createClient()
   const { error } = await supabase.from('t250_rent_room_tenancy').insert({
     org_id: account.org_id,
@@ -22,6 +24,7 @@ export async function moveIn(
     tenant_name: formData.get('tenant_name') as string,
     move_in_date: formData.get('move_in_date') as string,
     bikou: (formData.get('bikou') as string) || null,
+    ...contract,
     create_account: account.name,
   })
   if (error) throw error
@@ -175,6 +178,7 @@ export async function updateTenancyInfo(
   const supabase = await createClient()
 
   const moveOutDate = formData.get('move_out_date') as string
+  const contract = readTenantContract(formData)
 
   const { error } = await supabase
     .from('t250_rent_room_tenancy')
@@ -183,12 +187,14 @@ export async function updateTenancyInfo(
       move_in_date: formData.get('move_in_date') as string,
       move_out_date: moveOutDate || null,   // 空なら入居中(null)
       bikou: (formData.get('bikou') as string) || null,
+      ...contract,
       update_account: account.name,
     })
     .eq('tenancy_id', tenancyId)
   if (error) throw error
 
   revalidatePath(`/bukken/rental/${bukkenId}/rooms/${roomId}`)
+  revalidatePath('/renewals')
 }
 
 export async function updatePrepStepDate(
