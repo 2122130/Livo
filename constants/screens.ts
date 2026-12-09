@@ -14,6 +14,7 @@ export const SCREEN = {
   SALE_DETAIL:     'lv202',   // 売買物件詳細
   BUKKEN_SOLAR:    'lv300',   // 物件一覧 - 太陽光タブ(要件確定後)
   VACANCY:         'lv700',   // 空室管理
+  DOCUMENTS:       'lv600',   // 書類作成
   INQUIRY_LIST:    'lv800',   // 対応履歴一覧
   INQUIRY_NEW:     'lv801',   // 対応履歴登録
   INQUIRY_EDIT:    'lv801',   // 対応履歴編集
@@ -36,6 +37,7 @@ export const SCREEN_NAME: Record<string, string> = {
   lv201: '売買物件登録',
   lv202: '売買物件詳細',
   lv300: '物件一覧 - 太陽光',
+  lv600: '書類作成',
   lv700: '空室管理',
   lv800: '対応履歴一覧',
   lv801: '対応履歴登録',

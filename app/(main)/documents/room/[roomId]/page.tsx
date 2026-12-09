@@ -1,3 +1,4 @@
+import { docBack } from '@/lib/documents-back'
 import { getRoomDetail, getRentalBukken } from '@/features/queries/rental'
 import { getCustomFields } from '@/features/queries/custom-fields'
 import { getMyOrgName } from '@/features/queries/org'
@@ -14,10 +15,13 @@ function customRows(fields: CustomField[], values?: CustomValues | null): [strin
 // 部屋の募集資料(物件概要書)
 export default async function RoomDocumentPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ roomId: string }>
+  searchParams: Promise<{ from?: string }>
 }) {
   const { roomId } = await params
+  const { from } = await searchParams
   const room = await getRoomDetail(roomId)
   const [bukken, roomFields, rentalFields, orgName] = await Promise.all([
     getRentalBukken(room.bukken_id),
@@ -32,8 +36,8 @@ export default async function RoomDocumentPage({
     <DocumentSheet
       title="物件概要書(賃貸)"
       orgName={orgName}
-      backHref={`/bukken/rental/${room.bukken_id}/rooms/${roomId}`}
-      backLabel="部屋詳細へ戻る"
+      backHref={docBack(from, { href: `/bukken/rental/${room.bukken_id}/rooms/${roomId}`, label: '部屋詳細へ戻る' }).href}
+      backLabel={docBack(from, { href: `/bukken/rental/${room.bukken_id}/rooms/${roomId}`, label: '部屋詳細へ戻る' }).label}
     >
       <div>
         <p className="text-xl font-bold">{bukken.bukken_name} {room.room_number}</p>

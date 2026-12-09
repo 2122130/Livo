@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { getContractData, getContractDraft, CONTRACT_LAYOUT_VERSION } from '@/features/queries/contract'
 import { ContractEditor } from '@/components/contract/ContractEditor'
 import { BUKKEN_CATEGORY } from '@/constants/kbn'
+import { docBack } from '@/lib/documents-back'
 import { BackLink } from '@/components/common/BackLink'
 import { PrintButton } from '@/components/common/PrintButton'
 import { HouseSheet, StoreSheet } from '@/components/contract/Sheets'
@@ -12,14 +13,18 @@ export default async function ContractPage({
   searchParams,
 }: {
   params: Promise<{ roomId: string }>
-  searchParams: Promise<{ type?: string; tenancy?: string }>
+  searchParams: Promise<{ type?: string; tenancy?: string; from?: string }>
 }) {
   const { roomId } = await params
-  const { type, tenancy } = await searchParams
+  const { type, tenancy, from } = await searchParams
   const data = await getContractData(roomId, tenancy)
 
   const isStore = type ? type === 'store' : data.bukken.bukken_category === BUKKEN_CATEGORY.STORE
-  const base = `/documents/contract/${roomId}${tenancy ? `?tenancy=${tenancy}&` : '?'}`
+  const keep = new URLSearchParams()
+  if (tenancy) keep.set('tenancy', tenancy)
+  if (from) keep.set('from', from)
+  const base = `/documents/contract/${roomId}?${keep.toString() ? `${keep.toString()}&` : ''}`
+  const back = docBack(from, { href: `/bukken/rental/${data.room.bukken_id}/rooms/${roomId}`, label: '部屋詳細へ戻る' })
   const sheetType = isStore ? 'store' : 'house'
   const tenancyKey = data.tenancy?.tenancy_id ? String(data.tenancy.tenancy_id) : ''
   const draft = await getContractDraft(roomId, tenancyKey, sheetType)
@@ -31,7 +36,7 @@ export default async function ContractPage({
       {/* 操作(印刷されない) */}
       <div className="space-y-2 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <BackLink href={`/bukken/rental/${data.room.bukken_id}/rooms/${roomId}`} label="部屋詳細へ戻る" />
+          <BackLink href={back.href} label={back.label} />
           <PrintButton />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">

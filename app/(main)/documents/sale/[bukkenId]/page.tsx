@@ -1,3 +1,4 @@
+import { docBack } from '@/lib/documents-back'
 import { getSaleBukkenDetail } from '@/features/queries/sale'
 import { getCustomFields } from '@/features/queries/custom-fields'
 import { getMyOrgName } from '@/features/queries/org'
@@ -14,10 +15,13 @@ const num = (v: unknown, unit: string) =>
 // 売買物件の物件概要書
 export default async function SaleDocumentPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ bukkenId: string }>
+  searchParams: Promise<{ from?: string }>
 }) {
   const { bukkenId } = await params
+  const { from } = await searchParams
   const [b, fields, orgName] = await Promise.all([
     getSaleBukkenDetail(bukkenId),
     getCustomFields('sale'),
@@ -29,8 +33,8 @@ export default async function SaleDocumentPage({
     <DocumentSheet
       title="物件概要書(売買)"
       orgName={orgName}
-      backHref={`/bukken/sale/${bukkenId}`}
-      backLabel="物件詳細へ戻る"
+      backHref={docBack(from, { href: `/bukken/sale/${bukkenId}`, label: '物件詳細へ戻る' }).href}
+      backLabel={docBack(from, { href: `/bukken/sale/${bukkenId}`, label: '物件詳細へ戻る' }).label}
     >
       <div className="flex items-end justify-between gap-4">
         <div>

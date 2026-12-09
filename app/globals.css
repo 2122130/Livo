@@ -305,6 +305,13 @@
   box-shadow: 0 2px 4px rgb(15 42 30 / 0.05), 0 18px 36px -10px rgb(244 63 94 / 0.25);
 }
 
+.panel-shorui { --panel-accent: #7c3aed; }
+.panel-shorui .panel-icon-wrapper {
+  background: #ede9fe;
+  border-color: #ddd6fe;
+  color: #6d28d9;
+}
+
 .panel-keiyaku { --panel-accent: #0e7490; }
 .panel-keiyaku .panel-icon-wrapper {
   background: #cffafe;

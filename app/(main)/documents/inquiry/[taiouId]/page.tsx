@@ -1,3 +1,4 @@
+import { docBack } from '@/lib/documents-back'
 import { getTaiouRirekiDetail } from '@/features/queries/inquiries'
 import { getMyOrgName } from '@/features/queries/org'
 import { TAIOU_KBN_LABEL, TAIOU_STATUS_LABEL, BUKKEN_KBN_LABEL } from '@/constants/kbn'
@@ -6,10 +7,13 @@ import { DocumentSheet, DocSection, DocTable } from '@/components/common/Documen
 // 対応報告書(オーナーさんへの報告などに使う)
 export default async function InquiryDocumentPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ taiouId: string }>
+  searchParams: Promise<{ from?: string }>
 }) {
   const { taiouId } = await params
+  const { from } = await searchParams
   const [t, orgName] = await Promise.all([
     getTaiouRirekiDetail(taiouId),
     getMyOrgName(),
@@ -24,8 +28,8 @@ export default async function InquiryDocumentPage({
     <DocumentSheet
       title="対応報告書"
       orgName={orgName}
-      backHref={`/inquiries/${taiouId}/edit`}
-      backLabel="対応履歴へ戻る"
+      backHref={docBack(from, { href: `/inquiries/${taiouId}/edit`, label: '対応履歴へ戻る' }).href}
+      backLabel={docBack(from, { href: `/inquiries/${taiouId}/edit`, label: '対応履歴へ戻る' }).label}
     >
       <DocSection title="概要">
         <DocTable rows={[

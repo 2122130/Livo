@@ -1,4 +1,4 @@
-import { Search, Key, MessageSquare, Settings } from 'lucide-react'
+import { Search, Key, MessageSquare, Settings, FileText } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { SCREEN } from './screens'
 
@@ -34,6 +34,14 @@ export const MAIN_MENU = [
     icon: MessageSquare,
     description: '契約相談・クレームの進捗管理',
     panelClass: 'panel-taiou',
+  },
+  {
+    screenId: SCREEN.DOCUMENTS,
+    label: '書類作成',
+    href: '/documents',
+    icon: FileText,
+    description: '契約書・物件概要書・報告書を作る',
+    panelClass: 'panel-shorui',
   },
   {
     screenId: SCREEN.SETTINGS,
