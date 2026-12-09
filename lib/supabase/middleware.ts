@@ -27,14 +27,17 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // getUser()を呼ぶことでセッションを検証・更新する(重要)
+  // ログインの印(クッキー)があるかだけを見て、期限切れなら更新する。
+  // getUser()は毎回認証サーバーに問い合わせて1回0.3秒ほどかかり、画面の先読みのたびに走って遅くなるため使わない。
+  // ここは「未ログインの人をログイン画面へ回す」ためだけ。本当の本人確認は、
+  // 画面側(getMyAccount → getUser)とデータベースの行ごとの制限(RLS)で毎回行っている。
   const {
-    data: { user },
-  } = await supabase.auth.getUser()
+    data: { session },
+  } = await supabase.auth.getSession()
 
   // 未ログインで、かつログイン画面以外にアクセスしようとしたらloginへ
   if (
-    !user &&
+    !session &&
     !request.nextUrl.pathname.startsWith('/login')
   ) {
     const url = request.nextUrl.clone()
